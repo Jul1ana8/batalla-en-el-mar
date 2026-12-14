@@ -37,7 +37,7 @@ def mostrar_tablero_consola(tablero, titulo, ocultar_barquitos=False):
     print(f"\n=== {titulo} ===")
     # Genera las letras de las columnas (A hasta J) según el tamaño del tablero
     letras = " ".join(chr(ord("A") + col) for col in range(TAMANO_TABLERO))
-    print("   " + letras)
+    print("     " + letras)
     for fila in range(TAMANO_TABLERO):
         etiqueta_fila = f"{fila + 1:2d}"  # Numera las filas del 1 al 10 alineadas
         celdas = []

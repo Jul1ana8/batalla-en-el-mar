@@ -89,3 +89,117 @@ def ubicar_barquitos_aleatorios(tablero):
                     for f in range(fila, fila + tamano):
                         tablero[f][col] = "B"
                 colocado = True
+
+
+def puntos_vivos_barquitos(tablero, fila=0, col=0):
+    if fila >= TAMANO_TABLERO:
+        return 0
+    if col >= TAMANO_TABLERO:
+        return puntos_vivos_barquitos(tablero, fila + 1, 0)
+
+    actual = 1 if tablero[fila][col] == "B" else 0
+    return actual + puntos_vivos_barquitos(tablero, fila, col + 1)
+
+
+def jugar_partida():
+    tablero_j1 = crear_matriz_tableros()
+    tablero_j2 = crear_matriz_tableros()
+    ataques_j1 = crear_matriz_tableros()
+    ataques_j2 = crear_matriz_tableros()
+
+    ubicar_barquitos_aleatorios(tablero_j1)
+    ubicar_barquitos_aleatorios(tablero_j2)
+
+    print("\nTablero 10x10 listo para Jugador 1 y Jugador 2.")
+    mostrar_tablero_consola(tablero_j1, "FLOTA JUGADOR 1", ocultar_barquitos=False)
+    input("Jugador 1, revisa tu flota y presiona Enter para continuar...")
+    print("\n" * 25)
+
+    mostrar_tablero_consola(tablero_j2, "FLOTA JUGADOR 2", ocultar_barquitos=False)
+    input("Jugador 2, revisa tu flota y presiona Enter para iniciar el combate...")
+    print("\n" * 25)
+
+    turno = 1
+    while True:
+        if turno % 2 == 1:
+            jugador_actual = "Jugador 1"
+            tablero_enemigo = tablero_j2
+            tablero_ataque = ataques_j1
+        else:
+            jugador_actual = "Jugador 2"
+            tablero_enemigo = tablero_j1
+            tablero_ataque = ataques_j2
+
+        print(f"\n--- TURNO {turno}: {jugador_actual} ---")
+        mostrar_tablero_consola(tablero_ataque, f"DISPAROS DE {jugador_actual}", ocultar_barquitos=False)
+
+        while True:
+            coord = input("Ingresa coordenada (ej. A5 o J10): ").strip().upper()
+            if len(coord) < 2:
+                print("Coordenada invalida. Usa letra A-J y numero 1-10.")
+                continue
+
+            letra = coord[0]
+            parte_numero = coord[1:]
+            if letra < "A" or letra > "J" or not parte_numero.isdigit():
+                print("Coordenada invalida. Usa letra A-J y numero 1-10.")
+                continue
+
+            col = ord(letra) - ord("A")
+            fila = int(parte_numero) - 1
+            if fila < 0 or fila >= TAMANO_TABLERO:
+                print("Numero fuera de rango (1 a 10).")
+                continue
+
+            if tablero_ataque[fila][col] != " ":
+                print("Ya disparaste en esa casilla. Intenta otra.")
+                continue
+
+            break
+
+        if tablero_enemigo[fila][col] == "B":
+            tablero_enemigo[fila][col] = "X"
+            tablero_ataque[fila][col] = "X"
+            print("¡IMPACTO!")
+        else:
+            tablero_ataque[fila][col] = "O"
+            print("Agua.")
+
+        if puntos_vivos_barquitos(tablero_enemigo) == 0:
+            print(f"\n¡Felicidades {jugador_actual}! Hundiste toda la flota enemiga.")
+            guardar_resultado_partida(jugador_actual, turno)
+            break
+
+        input("Presiona Enter para pasar el turno y ocultar la pantalla...")
+        print("\n" * 25)
+        turno += 1
+
+
+def menu_principal():
+    while True:
+        print("\n=== BATALLA EN EL MAR (10x10 - 2 JUGADORES) ===")
+        print("1. Jugar partida")
+        print("2. Ver instrucciones")
+        print("3. Ver historial de partidas")
+        print("4. Salir")
+        opcion = input("Elige una opcion: ").strip()
+
+        if opcion == "1":
+            jugar_partida()
+        elif opcion == "2":
+            print("\n--- INSTRUCCIONES ---")
+            print("- Tablero fijo de 10x10 (columnas A-J, filas 1-10).")
+            print("- Cada jugador tiene barquitos de tamanos: 4, 3, 2 y 2.")
+            print("- Por turnos ingresan coordenadas como B4 o J10.")
+            print("- 'X' es impacto, 'O' es agua. Gana quien deje en 0 los puntos vivos del rival.")
+        elif opcion == "3":
+            ver_historial_partidas()
+        elif opcion == "4":
+            print("Saliendo del juego. ¡Hasta luego!")
+            break
+        else:
+            print("Opcion no valida. Intenta de nuevo.")
+
+
+if __name__ == "__main__":
+    menu_principal()
